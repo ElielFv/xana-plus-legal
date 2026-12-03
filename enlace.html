@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Xana Plus</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.6; background: #f8fafc; color: #0f172a; }
+  main { max-width: 520px; margin: 0 auto; padding: 48px 20px 64px; text-align: center; }
+  .marca { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: #047857; font-weight: 600; }
+  .icono { font-size: 56px; line-height: 1; margin: 24px 0 8px; }
+  h1 { font-size: 26px; margin: 8px 0 8px; }
+  p { font-size: 16px; margin: 8px 0; }
+  .boton { display: inline-block; margin: 24px 0 8px; padding: 14px 28px; border-radius: 14px; background: #10b981; color: #022c22; font-weight: 700; text-decoration: none; font-size: 17px; }
+  .nota { color: #64748b; font-size: 14px; margin-top: 24px; }
+  [hidden] { display: none !important; }
+  @media (prefers-color-scheme: dark) {
+    body { background: #020617; color: #e2e8f0; }
+    .marca { color: #34d399; }
+    .nota { color: #94a3b8; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="marca">Xana Plus · Residencial</div>
+
+  <!-- Correo confirmado (registro) -->
+  <section id="confirmado" hidden>
+    <div class="icono">✅</div>
+    <h1>¡Correo confirmado!</h1>
+    <p>Tu cuenta ya está activa.</p>
+    <a class="boton" id="abrir1" href="com.xanaplus.app://confirmar">Abrir Xana Plus</a>
+    <p class="nota">Si estás en la computadora, abre la app en tu celular e inicia sesión con tu correo y contraseña.</p>
+  </section>
+
+  <!-- Recuperar contraseña -->
+  <section id="recuperar" hidden>
+    <div class="icono">🔑</div>
+    <h1>Cambia tu contraseña</h1>
+    <p>Toca el botón para abrir la app y escribir tu nueva contraseña.</p>
+    <a class="boton" id="abrir2" href="com.xanaplus.app://reset">Abrir Xana Plus</a>
+    <p class="nota">Abre este enlace desde el celular donde tienes instalada la app.</p>
+  </section>
+
+  <!-- Enlace vencido o con error -->
+  <section id="error" hidden>
+    <div class="icono">⚠️</div>
+    <h1>El enlace ya no es válido</h1>
+    <p id="detalle">Puede que haya vencido o que ya lo hayas usado.</p>
+    <p class="nota">Si ya confirmaste tu correo, solo inicia sesión en la app. Si querías cambiar tu contraseña, pide un enlace nuevo desde la app con “¿Olvidaste tu contraseña?”.</p>
+  </section>
+</main>
+
+<script>
+  // Supabase manda aquí al usuario con los datos en el "#" de la dirección
+  // (eso nunca llega al servidor de esta página). Se pasan tal cual a la app
+  // con el botón y se borran de la barra de direcciones.
+  (function () {
+    var hash = window.location.hash || ''
+    var p = new URLSearchParams(hash.replace(/^#/, ''))
+    if (hash) history.replaceState(null, '', window.location.pathname)
+
+    if (p.get('error') || p.get('error_code')) {
+      document.getElementById('error').hidden = false
+      if (p.get('error_code') === 'otp_expired') {
+        document.getElementById('detalle').textContent = 'El enlace venció o ya se usó.'
+      }
+      return
+    }
+    if (p.get('type') === 'recovery') {
+      document.getElementById('recuperar').hidden = false
+      document.getElementById('abrir2').href = 'com.xanaplus.app://reset' + hash
+      return
+    }
+    document.getElementById('confirmado').hidden = false
+    if (p.get('access_token')) document.getElementById('abrir1').href = 'com.xanaplus.app://confirmar' + hash
+  })()
+</script>
+</body>
+</html>
